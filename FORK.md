@@ -34,6 +34,10 @@ licensing.
   upstream wrote them. Links and the reply marker are never touched; names,
   titles and messages are kept, since a phrase only matches a whole text node
   of its own template.
+- With `EMAIL_LANG=de` every email is also written from upstream's German
+  catalogue (`emailLocaleOf` in `apps/web/src/lib/server/email/email-locale.ts`
+  returns `de` ahead of the reader's language), so the translator only meets
+  the few mails still sent in English.
 
 Everything below is what FeedbackOS changes compared to Quackback, kept as it is.
 

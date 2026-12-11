@@ -71,6 +71,8 @@ export function emailLocaleOf(input: {
   detected?: string | null
   mainLanguage?: string | null
 }): SupportedLocale {
+  // tg-FeedbackOS: EMAIL_LANG=de writes every email in German, whatever the reader's language.
+  if (process.env.EMAIL_LANG === 'de') return 'de'
   for (const candidate of [input.chosen, input.detected, input.mainLanguage]) {
     const locale = candidate ? normalizeLocale(candidate) : null
     if (locale) return locale
