@@ -124,6 +124,14 @@ export const utils = {
     color: colors.link,
     textDecoration: 'none',
   },
+  /** Labelled facts (when, where, which device) in a quiet panel. */
+  factBox: {
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: '8px',
+    padding: '16px 20px',
+    marginTop: '24px',
+    marginBottom: '24px',
+  },
   codeBox: {
     backgroundColor: colors.surfaceMuted,
     borderRadius: '8px',
@@ -157,6 +165,26 @@ export const branding = {
   // first part in orange, the rest in ToolGui.de blue.
   appNameAccent: {
     color: colors.brandAccent,
+  },
+  wordmark: {
+    height: 40,
+    style: {
+      display: 'block' as const,
+      margin: '0 auto',
+      height: '40px',
+      width: 'auto',
+      maxWidth: '100%',
+    },
+  },
+  /** The workspace name, standing in for a logo. */
+  workspaceName: {
+    color: colors.heading,
+    fontSize: '20px',
+    fontWeight: '700',
+    lineHeight: '28px',
+    marginTop: '0',
+    marginBottom: '0',
+    textAlign: 'center' as const,
   },
   appName: {
     color: colors.link,

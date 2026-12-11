@@ -64,6 +64,10 @@ resolutions come along:
 - Emails use the workspace look: logo and wordmark above the card (in
   FeedbackOS a dark card with indigo buttons and links, here the ToolGui.de look). Conversation emails to customers (replies, acknowledgement,
   closed) use the same layout with the subject as heading.
+- With `EMAIL_LANG=de` every email goes out in German. The send path runs
+  subject, HTML and plain text through `packages/email/src/translate-de.ts`, so
+  the templates stay as upstream wrote them; links, the reply marker and user
+  content are left untouched. Without the variable, emails stay in English.
 - The launcher greeting uses the waving hand with a skin tone (👋🏻) in every
   language.
 - Once a teammate replies in a conversation, the messenger header shows that
@@ -117,6 +121,10 @@ resolutions come along:
 - `POST /api/v1/tickets` accepts `descriptionFromRequester`, so a ticket an
   integration files on a customer's behalf opens with the customer's message.
 - Tickets created by an API key or integration are not assigned to it.
+- A customer sees their own ticket card in the messenger; the preview falls
+  back to the widget session when there is no portal session.
+- Saving one customer stage label (Settings > Ticket statuses) keeps the other
+  saved labels instead of resetting them to the defaults.
 
 **Dependencies**
 
@@ -148,6 +156,12 @@ resolutions come along:
   both have silently broken forks before (URLs, path aliases, i18n keys).
 - After an upstream merge, check every file this fork added or deleted against
   the new tree. Upstream can bring a deleted file back under a new path.
+- Regenerate the generated files after an upstream merge: the policy docs
+  (`MATRIX.md`, `GRAPH.md` with `vitest -u`, `MODULE-STATE.md`) and the email
+  hash baseline, which differs for the fork's email look
+  (`REGEN_EMAIL_HASHES=1 bunx vitest run packages/email/src/__tests__/email-footer-base-hashes.fork.test.ts`).
+- Upstream rewording of English email text breaks the German phrase table in
+  `translate-de.ts`; `translate-de.test.ts` lists every sentence left in English.
 - The `Upstream reference check` workflow fails a pull request that adds new
   references to Quackback's infrastructure; `upstream-sync/*` branches are
   exempt and reviewed by hand.

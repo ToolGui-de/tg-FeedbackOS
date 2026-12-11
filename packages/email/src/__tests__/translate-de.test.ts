@@ -40,10 +40,11 @@ import {
   sendStatusChangeEmail,
   sendStatusIncidentPublishedEmail,
   sendStatusMaintenanceScheduledEmail,
-  sendTicketEventEmail,
+  sendTicketEventEmail as sendTicketEventEmailTo,
   sendVerifyAddressEmail,
   type TicketEmailKind,
 } from '../index'
+import { emailPurposeFor } from '../purposes'
 import {
   emailLanguageIsGerman,
   germanLongDate,
@@ -51,6 +52,18 @@ import {
   translateEmail,
 } from '../translate-de'
 import { sealedTo, sendingAs } from './brands'
+
+/** The ticket emails here all go to the customer who opened the ticket, or to the team for team-only kinds. */
+type TicketArgs = Omit<Parameters<typeof sendTicketEventEmailTo>[0], 'purpose'>
+const sendTicketEventEmail = (args: TicketArgs) =>
+  sendTicketEventEmailTo({
+    ...args,
+    purpose: emailPurposeFor({
+      emailType: 'TicketEventEmail',
+      kind: args.kind,
+      audience: args.kind === 'reply' || args.kind === 'status_resolved' ? 'customers' : undefined,
+    }),
+  } as Parameters<typeof sendTicketEventEmailTo>[0])
 
 const ENV_KEYS = [
   'EMAIL_SMTP_HOST',
@@ -65,9 +78,9 @@ const ENV_KEYS = [
   'EMAIL_LANG',
 ]
 
-const W = 'ToolGui.de'
-const URL = 'https://hub.toolgui.test/x/1'
-const REPLY_TO = 'reply+abc@in.toolgui.test'
+const W = 'Acme'
+const URL = 'https://hub.acme.test/x/1'
+const REPLY_TO = 'reply+abc@in.acme.test'
 const RATINGS = [
   'https://r.test/1',
   'https://r.test/2',
@@ -126,6 +139,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_reply',
+      purpose: 'support.team_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       bodyHtml: `<p>${USER.message}</p>`,
@@ -140,6 +154,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_reply',
+      purpose: 'support.offline_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -151,6 +166,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'visitor@example.com',
       direction: 'agent_started',
+      purpose: 'support.team_reply',
       senderName: 'Alex',
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -316,6 +332,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'agent@example.com',
       direction: 'visitor_message',
+      purpose: 'support.new_message',
       senderName: USER.name,
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -375,7 +392,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
   sendingDomain: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: { purpose: 'dkim', type: 'CNAME', name: 'x._domainkey', state: 'missing' },
       settingsUrl: URL,
       workspaceName: W,
@@ -383,8 +400,8 @@ const MAILS: Record<string, () => Promise<unknown>> = {
   domainAttention: () =>
     sendDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'toolgui.test',
-      record: { name: '_verify.toolgui.test', value: 'abc123' },
+      domain: 'acme.test',
+      record: { name: '_verify.acme.test', value: 'abc123' },
       deadline: 'Dec 1',
       settingsUrl: URL,
       workspaceName: W,
@@ -398,7 +415,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       fromPlanName: 'Pro',
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
-      rows: [{ label: 'Seats', used: 5, cap: 3, effect: 'Extra seats pause' }],
+      rows: [{ key: 'maxTeamSeats', used: 5, cap: 3 }],
       pausingFeatures: [],
       limitsUrl: URL,
       planUrl: URL,
@@ -426,7 +443,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       to: 'dev@example.com',
       senderName: USER.name,
       workspaceName: W,
-      snippet: '<script src="https://hub.toolgui.test/widget.js"></script>',
+      snippet: '<script src="https://hub.acme.test/widget.js"></script>',
     }),
   // --- further variants of the same templates ---
   followerStatus: () =>
@@ -492,6 +509,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
     sendConversationMessageEmail({
       to: 'agent@example.com',
       direction: 'visitor_message',
+      purpose: 'support.new_message',
       senderName: USER.name,
       messagePreview: USER.message,
       ctaUrl: URL,
@@ -569,21 +587,21 @@ const MAILS: Record<string, () => Promise<unknown>> = {
   domainLapsed: () =>
     sendDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'toolgui.test',
-      record: { name: '_verify.toolgui.test', value: 'abc123' },
-      signInDomains: ['toolgui.test', 'hub.toolgui.test'],
+      domain: 'acme.test',
+      record: { name: '_verify.acme.test', value: 'abc123' },
+      signInDomains: ['acme.test', 'hub.acme.test'],
     }),
   sendingProxied: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: { purpose: 'mail-from', type: 'MX', name: 'bounce', state: 'proxied' },
       deadline: 'November 23, 2026',
     }),
   sendingMismatch: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: {
         purpose: 'ownership',
         type: 'TXT',
@@ -596,23 +614,23 @@ const MAILS: Record<string, () => Promise<unknown>> = {
   sendingTruncated: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: { purpose: 'dkim', type: 'TXT', name: 'k1', state: 'mismatch', reason: 'truncated' },
     }),
   sendingQuoted: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: { purpose: 'dkim', type: 'TXT', name: 'k1', state: 'mismatch', reason: 'quoted' },
     }),
   sendingKey: () =>
     sendSendingDomainAttentionEmail({
       to: sealedTo('a@example.com'),
-      domain: 'mail.toolgui.test',
+      domain: 'mail.acme.test',
       record: 'signing-key',
     }),
   sendingStopped: () =>
-    sendSendingDomainAttentionEmail({ to: sealedTo('a@example.com'), domain: 'mail.toolgui.test' }),
+    sendSendingDomainAttentionEmail({ to: sealedTo('a@example.com'), domain: 'mail.acme.test' }),
   planReminder: () =>
     sendPlanLimitsEmail({
       to: sealedTo('a@example.com'),
@@ -621,10 +639,10 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
       rows: [
-        { label: 'Seats', used: 5, cap: 3, effect: 'Extra seats pause' },
-        { label: 'Boards', used: 4, cap: 2, effect: 'Extra boards pause' },
+        { key: 'maxTeamSeats', used: 5, cap: 3 },
+        { key: 'maxBoards', used: 4, cap: 2 },
       ],
-      pausingFeatures: ['Custom domain', 'SSO'],
+      pausingFeatures: ['customDomain', 'sso'],
       limitsUrl: URL,
       planUrl: URL,
     }),
@@ -635,7 +653,7 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
       rows: [],
-      pausingFeatures: ['Custom domain'],
+      pausingFeatures: ['customDomain'],
       limitsUrl: null,
       planUrl: URL,
     }),
@@ -647,18 +665,18 @@ const MAILS: Record<string, () => Promise<unknown>> = {
       planName: 'Free',
       deadline: 'Dec 1',
       deadlineHeading: 'Tue, Dec 1',
-      rows: [{ label: 'Seats', used: 5, cap: 3, effect: 'Extra seats are paused' }],
-      pausingFeatures: ['Custom domain', 'SSO'],
+      rows: [{ key: 'maxTeamSeats', used: 5, cap: 3 }],
+      pausingFeatures: ['customDomain', 'sso'],
       limitsUrl: URL,
       planUrl: URL,
     }),
   testMail: () =>
     sendRawEmail({
-      from: sendingAs('support@toolgui.test'),
+      from: sendingAs('support@acme.test'),
       to: 'a@example.com',
-      subject: 'Test email from support@toolgui.test',
-      text: "This is a test from support@toolgui.test. If you're reading it, email can be sent from this address.",
-      html: '<p>This is a test from support@toolgui.test. If you&#x27;re reading it, email can be sent from this address.</p>',
+      subject: 'Test email from support@acme.test',
+      text: "This is a test from support@acme.test. If you're reading it, email can be sent from this address.",
+      html: '<p>This is a test from support@acme.test. If you&#x27;re reading it, email can be sent from this address.</p>',
     }),
 }
 
@@ -845,6 +863,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
         sendConversationMessageEmail({
           to: 'visitor@example.com',
           direction: 'agent_reply',
+          purpose: 'support.team_reply',
           senderName: 'Alex',
           // One line, no HTML: it is also the hidden preview and the body.
           messagePreview: 'Reset your password',
@@ -861,13 +880,14 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
       expect(mail.html).toContain('data-skip-in-text="true">Reset your password')
       expect(mail.text).toContain('\nReset your password\n')
       // Our own wording in the same mail is still German.
-      expect(mail.html).toContain('ToolGui.de Support')
+      expect(mail.html).toContain('Acme Support')
     }
 
     const alert = await capture(() =>
       sendConversationMessageEmail({
         to: 'agent@example.com',
         direction: 'visitor_message',
+        purpose: 'support.new_message',
         senderName: USER.name,
         messagePreview: 'My subscription is now paused.',
         ctaUrl: URL,
@@ -909,7 +929,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
   it('writes the customer conversation mails in German', async () => {
     const reply = await capture(MAILS.conversationReply)
     expect(reply.subject).toBe(`Re: ${USER.heading}`)
-    expect(reply.html).toContain('ToolGui.de Support')
+    expect(reply.html).toContain('Acme Support')
     expect(reply.html).toContain('Antworte einfach auf diese Mail, um das Gespräch fortzusetzen')
     expect(reply.html).toContain('Online ansehen')
     expect(reply.text).toContain(`Am 3. Nov. schrieb ${USER.name}:`)
@@ -917,7 +937,7 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
     expect(reply.html).toContain(USER.message)
 
     const closed = await capture(MAILS.conversationClosed)
-    expect(closed.subject).toBe('Re: Dein Gespräch mit ToolGui.de')
+    expect(closed.subject).toBe('Re: Dein Gespräch mit Acme')
     expect(closed.html).toContain('Gespräch erledigt')
     expect(closed.text).toContain('GESPRÄCH ERLEDIGT')
     expect(closed.html).toContain('Wie zufrieden warst du?')
@@ -926,22 +946,18 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
     )
 
     const ack = await capture(MAILS.autoAck)
-    expect(ack.subject).toBe('Re: Deine Nachricht an ToolGui.de')
+    expect(ack.subject).toBe('Re: Deine Nachricht an Acme')
     expect(ack.text).toContain('Wir haben deine Mail bekommen und melden uns bald bei dir.')
 
     const csat = await capture(MAILS.csat)
     expect(csat.html).toContain('Wie zufrieden warst du?')
-    expect(csat.text).toContain(
-      'Du bekommst diese Mail, weil du ein Gespräch mit ToolGui.de hattest.'
-    )
+    expect(csat.text).toContain('Du bekommst diese Mail, weil du ein Gespräch mit Acme hattest.')
   })
 
   it('writes the ticket mails in German with title and label untouched', async () => {
     const created = await capture(MAILS.ticketCreated)
     expect(created.subject).toBe(`Wir haben dein Ticket #142 bekommen: ${USER.title}`)
-    expect(created.text).toContain(
-      `Dein Ticket #142 „${USER.title}“ liegt beim Team von ToolGui.de.`
-    )
+    expect(created.text).toContain(`Dein Ticket #142 „${USER.title}“ liegt beim Team von Acme.`)
 
     const reply = await capture(MAILS.ticketReply)
     expect(reply.subject).toBe(`Neue Antwort zu #142: ${USER.title}`)
@@ -967,21 +983,21 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
 
   it('writes sign-in, password and invitation mails in German', async () => {
     const magic = await capture(MAILS.magicLink)
-    expect(magic.subject).toBe('123456 ist dein Code für ToolGui.de')
-    expect(magic.html).toContain('Bei ToolGui.de anmelden')
-    expect(magic.text).toContain('BEI TOOLGUI.DE ANMELDEN')
-    expect(magic.text).toContain('Anmelden https://hub.toolgui.test/x/1')
+    expect(magic.subject).toBe('123456 ist dein Code für Acme')
+    expect(magic.html).toContain('Bei Acme anmelden')
+    expect(magic.text).toContain('BEI ACME ANMELDEN')
+    expect(magic.text).toContain('Anmelden https://hub.acme.test/x/1')
 
     const reset = await capture(MAILS.passwordReset)
-    expect(reset.subject).toBe('Neues Passwort für ToolGui.de')
+    expect(reset.subject).toBe('Neues Passwort für Acme')
 
     const portal = await capture(MAILS.portalInvite)
-    expect(portal.subject).toBe('Du bist zu ToolGui.de eingeladen')
-    expect(portal.html).toContain('Du bist zum Portal von <strong>ToolGui.de</strong> eingeladen.')
+    expect(portal.subject).toBe('Du bist zu Acme eingeladen')
+    expect(portal.html).toContain('Nimm die Einladung an, um dich im Portal von Acme anzumelden.')
 
     const signIn = await capture(MAILS.newSignIn)
     expect(signIn.text).toContain(
-      'Wenn du das warst, musst du nichts tun. Wenn nicht, ändere dein Passwort https://hub.toolgui.test/x/1 in deinen Profileinstellungen.'
+      'Wenn du das warst, musst du nichts tun. Wenn nicht, ändere dein Passwort https://hub.acme.test/x/1 in deinen Profileinstellungen.'
     )
   })
 
@@ -994,11 +1010,11 @@ describe('translateEmail (EMAIL_LANG=de)', () => {
     const plan = await capture(MAILS.planLimits)
     expect(plan.text).toContain('KLÄRE 1 PUNKT BIS DI., 1. DEZ.')
     expect(plan.text).toContain('Kläre 1 Punkt bis 1. Dez. oder behalte mit einem Upgrade alles.')
-    expect(plan.text).toContain('Seats: 5 von 3.')
+    expect(plan.text).toContain('Team seats: 5 von 3.')
 
     const domain = await capture(MAILS.domainAttention)
     expect(domain.text).toContain(
-      'Trag ihn bis 1. Dez. wieder ein, damit toolgui.test verifiziert bleibt.'
+      'Trag ihn bis 1. Dez. wieder ein, damit acme.test verifiziert bleibt.'
     )
 
     const features = await capture(MAILS.planFeaturesOnly)
@@ -1054,7 +1070,7 @@ describe('without EMAIL_LANG', () => {
   it('sends the English templates unchanged', async () => {
     expect(emailLanguageIsGerman()).toBe(false)
     const closed = await capture(MAILS.conversationClosed)
-    expect(closed.subject).toBe('Re: your conversation with ToolGui.de')
+    expect(closed.subject).toBe('Re: your conversation with Acme')
     expect(closed.html).toContain('Conversation resolved')
     expect(closed.html).toMatch(/<html[^>]* lang="en"/)
 
@@ -1068,6 +1084,6 @@ describe('without EMAIL_LANG', () => {
     process.env.EMAIL_LANG = 'en'
     expect(emailLanguageIsGerman()).toBe(false)
     const magic = await capture(MAILS.magicLink)
-    expect(magic.subject).toBe('123456 is your code for ToolGui.de')
+    expect(magic.subject).toBe('123456 is your code for Acme')
   })
 })
