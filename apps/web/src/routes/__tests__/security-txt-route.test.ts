@@ -52,11 +52,11 @@ describe('GET /.well-known/security.txt', () => {
     const body = await (await route.options.server.handlers.GET()).text()
     // FeedbackOS: the fork's contact and repository.
     expect(valuesOf(body, 'Contact')).toEqual([
-      'mailto:team@payglue.io',
-      'https://github.com/PayGlue/FeedbackOS/security/advisories/new',
+      'mailto:team@toolgui.de',
+      'https://github.com/ToolGui-de/tg-FeedbackOS/security/advisories/new',
     ])
     expect(valuesOf(body, 'Policy')).toEqual([
-      'https://github.com/PayGlue/FeedbackOS/blob/payglue/SECURITY.md',
+      'https://github.com/ToolGui-de/tg-FeedbackOS/blob/toolgui/SECURITY.md',
     ])
     expect(valuesOf(body, 'Preferred-Languages')).toEqual(['en'])
     expect(valuesOf(body, 'Expires')).toHaveLength(1)

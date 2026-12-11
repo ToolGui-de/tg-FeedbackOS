@@ -27,7 +27,8 @@ licensing.
   saved labels instead of resetting them to the defaults.
 - From FeedbackOS (cherry-picked ahead of the next sync): ticket previews in the
   messenger resolve the widget's own session, so customers see their ticket card.
-- README and security policy name ToolGui.de and its contact.
+- README, security policy and `/.well-known/security.txt` name ToolGui.de, its
+  contact and this repository.
 - With `EMAIL_LANG=de` every email goes out in German: the send path
   (`dispatch` in `packages/email/src/index.ts`) runs subject, HTML and plain
   text through `packages/email/src/translate-de.ts`, so the templates stay as

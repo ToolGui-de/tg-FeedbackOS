@@ -6,9 +6,10 @@
  * FeedbackOS: the fork's own contact and repository, not upstream's.
  */
 
-const CONTACT_EMAIL = 'team@payglue.io'
-const REPOSITORY_URL = 'https://github.com/PayGlue/FeedbackOS'
-const POLICY_BRANCH = 'payglue'
+// tg-FeedbackOS: reports for this hub go to ToolGui.de, the address SECURITY.md gives
+const CONTACT_EMAIL = 'team@toolgui.de'
+const REPOSITORY_URL = 'https://github.com/ToolGui-de/tg-FeedbackOS'
+const POLICY_BRANCH = 'toolgui'
 
 /**
  * How far ahead `Expires` is set. RFC 9116 recommends less than a year. The
