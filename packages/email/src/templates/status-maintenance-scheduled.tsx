@@ -7,7 +7,7 @@ import { STATUS_EMAIL_MESSAGES as M } from './status-incident-published'
 import { BrandButton } from './brand'
 
 // tg-FeedbackOS: light blue box for the white mail card
-const MAINTENANCE_BLUE = '#034A84'
+const MAINTENANCE_BLUE = '#1D4ED8'
 const MAINTENANCE_BLUE_BG = '#F3F7FB'
 const MAINTENANCE_BLUE_BORDER = '#D6E2EE'
 

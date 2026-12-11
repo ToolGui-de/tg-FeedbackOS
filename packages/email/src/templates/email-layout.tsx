@@ -150,7 +150,14 @@ export function EmailLayout({
                     />
                   </Column>
                   <Column style={{ verticalAlign: 'middle' }}>
-                    <Text style={branding.appName}>
+                    {/* tg-FeedbackOS: the name is drawn in ToolGui.de blue, or the brand's link colour when the workspace has one */}
+                    <Text
+                      style={
+                        brand.palette
+                          ? { ...branding.appName, color: brand.palette.link }
+                          : branding.appName
+                      }
+                    >
                       <Wordmark name={logoAlt} />
                     </Text>
                   </Column>
