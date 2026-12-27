@@ -148,6 +148,7 @@ export function ParsecConfig({ integrationId, initialConfig, enabled }: ParsecCo
         config: {
           channelId: projectId,
           projectRef: project.ref,
+          workspaceSlug: project.workspaceSlug,
           issueTypeId: '',
           watcherUserId: '',
         },
@@ -289,6 +290,7 @@ export function ParsecConfig({ integrationId, initialConfig, enabled }: ParsecCo
 
       <TicketStatusSyncConfig
         integrationId={integrationId}
+        integrationType="parsec"
         config={initialConfig}
         enabled={integrationEnabled}
         externalStatuses={externalStatuses}
