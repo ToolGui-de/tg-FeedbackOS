@@ -30,11 +30,11 @@ type BrandColumn = (typeof BRAND_COLUMNS)[number]
 type BrandSnapshot = Record<BrandColumn, string | null>
 
 /** The look a workspace with no brand gets: today's gold button and amber links. */
-// FeedbackOS: the fork's default email look (indigo button, light indigo links).
+// tg-FeedbackOS: the ToolGui.de default email look (orange button, blue links).
 export const DEFAULT_LOOK = {
-  fill: '#4f46e5',
+  fill: '#cf4900',
   ink: '#ffffff',
-  link: '#818cf8',
+  link: '#034a84',
   logo: 'https://quackback.io/logo.png',
 }
 
