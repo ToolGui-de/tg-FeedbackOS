@@ -26,6 +26,7 @@ services:
       - OPENAI_API_KEY=${OPENAI_API_KEY}
       - OPENAI_BASE_URL=${OPENAI_BASE_URL:-https://api.openai.com/v1}
       - AI_CHAT_MODEL=${AI_CHAT_MODEL:-gpt-4.1-mini}
+      - AI_ASSISTANT_MODEL=${AI_ASSISTANT_MODEL:-gpt-4.1}
       - AI_EMBEDDING_MODEL=${AI_EMBEDDING_MODEL:-text-embedding-3-small}
       - SETUP_OWNER_EMAIL=andre@nafdo.de
       # Sending through Resend (own ToolGui.de account; key set in Coolify)
